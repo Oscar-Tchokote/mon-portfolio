@@ -282,7 +282,7 @@ export default function SiteLayout({ children }) {
                             <div className="lg:col-span-7">
                                 <p className="eyebrow mb-6 text-bone/50">// {t('footer.say_hello')}</p>
                                 {site.email && (
-                                    <a href={`mailto:${site.email}`} className="display link-underline break-all text-[7vw] leading-none sm:text-[5vw] lg:text-[3.4vw]" data-cursor="Email">
+                                    <a href={`mailto:${site.email}`} className="display link-underline text-[6vw] leading-none [overflow-wrap:anywhere] sm:text-[4.5vw] lg:text-[3.4vw]" data-cursor="Email">
                                         {site.email}
                                     </a>
                                 )}

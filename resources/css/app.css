@@ -121,6 +121,79 @@
         @apply inline-flex items-center rounded-full border border-line px-3 py-1 text-xs font-medium text-muted;
     }
 
+    /* ---------- Admin ---------- */
+
+    .panel {
+        @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+    }
+
+    .panel-hover {
+        @apply transition duration-300 ease-expo hover:-translate-y-0.5 hover:border-fg/20 hover:shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)];
+    }
+
+    .panel-title {
+        @apply text-base font-semibold tracking-tight;
+    }
+
+    .status {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em];
+    }
+
+    .status-dot {
+        @apply h-1.5 w-1.5 rounded-full bg-current;
+    }
+
+    .status-success {
+        @apply status bg-emerald-500/10 text-emerald-700 dark:text-emerald-400;
+    }
+
+    .status-warning {
+        @apply status bg-accent/10 text-accent;
+    }
+
+    .status-muted {
+        @apply status bg-line/70 text-muted;
+    }
+
+    .icon-btn {
+        @apply inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition duration-200 hover:bg-line/70 hover:text-fg active:scale-95;
+    }
+
+    .icon-btn-danger {
+        @apply icon-btn hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400;
+    }
+
+    .avatar {
+        @apply inline-flex shrink-0 items-center justify-center rounded-full bg-accent/10 font-mono text-xs font-semibold uppercase text-accent;
+    }
+
+    .tab {
+        @apply inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium text-muted transition hover:text-fg;
+    }
+
+    .tab-active {
+        @apply bg-fg text-bg hover:text-bg;
+    }
+
+    .scroll-thin {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(var(--line)) transparent;
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: rgb(var(--line));
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb:hover {
+        background: rgb(var(--muted));
+    }
+
     .link-underline {
         @apply relative inline-block after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-700 after:ease-expo hover:after:origin-left hover:after:scale-x-100;
     }

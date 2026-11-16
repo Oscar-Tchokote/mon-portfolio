@@ -1,57 +1,94 @@
 import { Link, usePage } from '@inertiajs/react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import SectionTitle from '@/Components/Site/Sections/SectionTitle';
-import Tilt3D from '@/Components/Site/Tilt3D';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useMemo, useRef, useState } from 'react';
+import ArrowLink from '@/Components/Site/ArrowLink';
+import MaskText from '@/Components/Site/MaskText';
+import Reveal from '@/Components/Site/Reveal';
 import { useLang } from '@/lib/i18n';
 
-function ProjectSlide({ project, index }) {
+/**
+ * Sticky offset of sheet `index`: each sheet stops a little lower than the
+ * previous one so their tops stay visible, like tabs in a binder.
+ */
+const sheetTop = (index) => `calc(6.5rem + ${index * 1.4}rem)`;
+
+/**
+ * Covered sheets shrink and dim slightly as the next ones slide over them.
+ */
+function useSheetDepth(containerRef, index, total) {
+    const reduceMotion = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end end'] });
+    const start = index / total;
+    const depth = (total - index - 1) * 0.035;
+    const scale = useTransform(scrollYProgress, [start, 1], [1, 1 - depth]);
+    const filter = useTransform(scrollYProgress, [start, 1], ['brightness(1)', `brightness(${1 - depth * 2})`]);
+
+    return reduceMotion ? {} : { scale, filter };
+}
+
+function Sheet({ project, index, total, containerRef }) {
     const { t, pick } = useLang();
+    const depth = useSheetDepth(containerRef, index, total);
 
     return (
-        <Link
-            href={route('projects.show', project.slug)}
-            className="group block w-[82vw] shrink-0 snap-start sm:w-[58vw] lg:w-[34vw]"
-            data-cursor={t('projects.drag')}
-        >
-            <Tilt3D max={7} scale={1.015} className="relative h-[52vh] overflow-hidden bg-bone/5 lg:h-[58vh]">
-                {project.cover_url ? (
-                    <img
-                        src={project.cover_url}
-                        alt={project.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-[1.6s] ease-expo group-hover:scale-110"
-                    />
-                ) : (
-                    <div className="flex h-full w-full items-end bg-gradient-to-br from-[#d0714c]/30 via-bone/5 to-transparent p-8 transition-transform duration-[1.6s] ease-expo group-hover:scale-105">
-                        <pre className="font-mono text-xs leading-relaxed text-bone/50">
-                            {`<Project\n  name="${project.title}"\n  stack={[${(project.technologies ?? []).slice(0, 3).map((tech) => `"${tech}"`).join(', ')}]}\n/>`}
-                        </pre>
+        <li className="sticky" style={{ top: sheetTop(index) }}>
+            <motion.article
+                style={depth}
+                className="group origin-top overflow-hidden rounded-[1.75rem] border border-[#0e0e0c]/10 bg-bone text-[#0e0e0c] shadow-[0_-20px_60px_-30px_rgba(14,14,12,0.45)]"
+            >
+                <Link href={route('projects.show', project.slug)} className="grid md:grid-cols-[1.05fr_1fr]" data-cursor={t('projects.drag')}>
+                    <div className="flex flex-col p-7 sm:p-9 lg:p-10">
+                        <div className="flex items-start justify-between gap-6">
+                            <span className="display text-7xl text-accent lg:text-8xl">{String(index + 1).padStart(2, '0')}</span>
+                            <span className="mt-3 text-right font-mono text-[10px] uppercase tracking-[0.18em] text-[#0e0e0c]/50">
+                                {t('projects.sheet')} {index + 1} / {total}
+                                <br />
+                                {t(`cat.${project.category}`)}{project.year ? ` · ${project.year}` : ''}
+                            </span>
+                        </div>
+
+                        <h3 className="mt-8 text-3xl font-semibold leading-tight tracking-tight transition-colors duration-500 group-hover:text-accent lg:text-4xl">
+                            {project.title}
+                        </h3>
+                        <p className="mt-4 line-clamp-3 max-w-md leading-relaxed text-[#0e0e0c]/65">{pick(project, 'summary')}</p>
+
+                        {project.technologies?.length > 0 && (
+                            <ul className="mt-6 flex flex-wrap gap-1.5">
+                                {project.technologies.slice(0, 5).map((tech) => (
+                                    <li key={tech} className="rounded-full border border-[#0e0e0c]/15 px-2.5 py-1 font-mono text-[11px] text-[#0e0e0c]/70">{tech}</li>
+                                ))}
+                            </ul>
+                        )}
+
+                        <span className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-medium">
+                            <span className="link-underline">{t('projects.read')}</span>
+                            <span className="transition-transform duration-500 ease-expo group-hover:translate-x-1.5">→</span>
+                        </span>
                     </div>
-                )}
-                <span className="display absolute right-4 top-3 text-6xl text-bone/90 mix-blend-difference">
-                    {String(index + 1).padStart(2, '0')}
-                </span>
-            </Tilt3D>
-            <div className="mt-5 flex items-start justify-between gap-6">
-                <div className="min-w-0">
-                    <h3 className="text-2xl font-medium tracking-tight transition-colors duration-500 group-hover:text-[#d0714c]">{project.title}</h3>
-                    <p className="mt-1 line-clamp-2 text-sm text-bone/50">{pick(project, 'summary')}</p>
-                    {project.technologies?.length > 0 && (
-                        <p className="mt-3 font-mono text-[11px] text-bone/40">
-                            {project.technologies.slice(0, 4).map((tech) => `#${tech}`).join('  ')}
-                        </p>
-                    )}
-                </div>
-                <span className="eyebrow mt-1 shrink-0 rounded-full border border-bone/25 px-3 py-1.5 text-bone/70">
-                    {t(`cat.${project.category}`)}
-                </span>
-            </div>
-        </Link>
+
+                    <div className="relative m-3 min-h-[15rem] overflow-hidden rounded-[1.25rem] bg-[#0e0e0c] md:m-4 md:ml-0">
+                        {project.cover_url ? (
+                            <img
+                                src={project.cover_url}
+                                alt={project.title}
+                                loading="lazy"
+                                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-expo group-hover:scale-105"
+                            />
+                        ) : (
+                            <div className="absolute inset-0 flex items-end bg-gradient-to-br from-[#d0714c]/35 via-[#0e0e0c] to-[#0e0e0c] p-7">
+                                <pre className="font-mono text-xs leading-relaxed text-bone/60">
+                                    {`<Project\n  name="${project.title}"\n  stack={[${(project.technologies ?? []).slice(0, 3).map((tech) => `"${tech}"`).join(', ')}]}\n/>`}
+                                </pre>
+                            </div>
+                        )}
+                    </div>
+                </Link>
+            </motion.article>
+        </li>
     );
 }
 
-function GithubSlide() {
+function GithubSheet({ index }) {
     const { site } = usePage().props;
     const { t } = useLang();
 
@@ -60,120 +97,86 @@ function GithubSlide() {
     }
 
     return (
-        <a
-            href={site.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex w-[60vw] shrink-0 snap-start flex-col items-center justify-center gap-4 border border-bone/15 p-8 text-center transition-colors duration-500 hover:border-bone/40 sm:w-[40vw] lg:h-[58vh] lg:w-[22vw]"
-            data-cursor="GitHub"
-        >
-            <span className="display text-4xl transition-colors duration-500 group-hover:text-[#d0714c] lg:text-[2.8vw]">{t('projects.more')}</span>
-            <span className="text-sm text-bone/50">{t('projects.more_sub')}</span>
-        </a>
+        <li className="sticky" style={{ top: sheetTop(index) }}>
+            <a
+                href={site.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col items-start gap-4 rounded-[1.75rem] border border-bone/15 bg-[#1a1916] p-8 shadow-[0_-20px_60px_-30px_rgba(0,0,0,0.6)] transition-colors duration-500 hover:border-[#d0714c]/50 sm:p-10"
+                data-cursor="GitHub"
+            >
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-bone/40">github.com</span>
+                <span className="display text-4xl transition-colors duration-500 group-hover:text-[#d0714c] lg:text-5xl">{t('projects.more')} →</span>
+                <span className="text-sm text-bone/55">{t('projects.more_sub')}</span>
+            </a>
+        </li>
     );
-}
-
-/**
- * On large screens the vertical scroll drives a horizontal track (sticky pin);
- * on small screens it falls back to a native swipeable carousel.
- */
-function useHorizontalScroll(deps) {
-    const sectionRef = useRef(null);
-    const trackRef = useRef(null);
-    const [distance, setDistance] = useState(0);
-    const reduceMotion = useReducedMotion();
-
-    useLayoutEffect(() => {
-        const media = window.matchMedia('(min-width: 1024px)');
-        const measure = () => {
-            const track = trackRef.current;
-            setDistance(media.matches && !reduceMotion && track ? Math.max(0, track.scrollWidth - window.innerWidth) : 0);
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        if (trackRef.current) {
-            observer.observe(trackRef.current);
-        }
-        window.addEventListener('resize', measure);
-        media.addEventListener('change', measure);
-        return () => {
-            observer.disconnect();
-            window.removeEventListener('resize', measure);
-            media.removeEventListener('change', measure);
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [reduceMotion, ...deps]);
-
-    const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-    const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
-    const velocity = useVelocity(scrollYProgress);
-    const skewX = useSpring(useTransform(velocity, [-1.5, 0, 1.5], [5, 0, -5]), { stiffness: 260, damping: 40 });
-
-    return { sectionRef, trackRef, distance, x, skewX };
 }
 
 export default function ProjectsSection({ projects }) {
     const { t } = useLang();
     const [category, setCategory] = useState('all');
+    const listRef = useRef(null);
 
     const categories = useMemo(() => ['all', ...new Set(projects.map((project) => project.category))], [projects]);
     const visible = category === 'all' ? projects : projects.filter((project) => project.category === category);
-    const { sectionRef, trackRef, distance, x, skewX } = useHorizontalScroll([visible.length]);
-    const pinned = distance > 0;
+    const title = t('home.featured').split(' ');
+    const accent = title.pop();
 
     return (
-        <section id="projets" className="relative scroll-mt-0 bg-[#0e0e0c] text-bone dark:border-y dark:border-line dark:bg-[#151411]">
-            <div ref={sectionRef} style={pinned ? { height: `calc(100vh + ${distance}px)` } : undefined}>
-                <div className={`flex flex-col justify-center overflow-hidden py-24 ${pinned ? 'sticky top-0 h-screen lg:py-0 lg:pt-10' : 'lg:py-32'}`}>
-                    <div className="container-site">
-                        <SectionTitle
-                            onDark
-                            number="02"
-                            label={t('projects.title')}
-                            title={t('home.featured')}
-                            className="!mb-10 lg:!mb-12"
-                            aside={
-                                categories.length > 2 && (
-                                    <div className="flex flex-wrap gap-2" role="tablist">
-                                        {categories.map((key) => (
-                                            <button
-                                                key={key}
-                                                type="button"
-                                                role="tab"
-                                                aria-selected={category === key}
-                                                onClick={() => setCategory(key)}
-                                                className={`rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors duration-500 ${
-                                                    category === key ? 'border-bone bg-bone text-[#0e0e0c]' : 'border-bone/25 text-bone/60 hover:border-bone/60 hover:text-bone'
-                                                }`}
-                                            >
-                                                {key === 'all' ? t('projects.all') : t(`cat.${key}`)}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )
-                            }
-                        />
-                    </div>
+        <section id="projets" className="relative scroll-mt-0 bg-[#0e0e0c] py-28 text-bone lg:py-40 dark:border-y dark:border-line dark:bg-[#151411]">
+            <div className="container-site grid gap-14 lg:grid-cols-12">
+                <div className="lg:col-span-5">
+                    <div className="lg:sticky lg:top-32">
+                        <Reveal y={16}>
+                            <p className="eyebrow mb-6 text-bone/50">// 02 — {t('projects.title')}</p>
+                        </Reveal>
+                        <h2 className="display text-[13vw] sm:text-7xl lg:text-[5.4vw]">
+                            <MaskText lines={[title.join(' '), <span key="accent" className="accent-text text-[#d0714c]">{accent}</span>]} />
+                        </h2>
+                        <Reveal delay={0.1}>
+                            <p className="mt-8 max-w-md leading-relaxed text-bone/60">{t('projects.subtitle')}</p>
+                        </Reveal>
 
+                        {categories.length > 2 && (
+                            <Reveal delay={0.15} className="mt-8">
+                                <div className="flex flex-wrap gap-2" role="tablist">
+                                {categories.map((key) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={category === key}
+                                        onClick={() => setCategory(key)}
+                                        className={`rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] transition-colors duration-500 ${
+                                            category === key ? 'border-bone bg-bone text-[#0e0e0c]' : 'border-bone/25 text-bone/60 hover:border-bone/60 hover:text-bone'
+                                        }`}
+                                    >
+                                        {key === 'all' ? t('projects.all') : t(`cat.${key}`)}
+                                    </button>
+                                ))}
+                                </div>
+                            </Reveal>
+                        )}
+
+                        <Reveal delay={0.2} className="mt-10 flex items-center gap-6">
+                            <ArrowLink dark onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>{t('nav.hire')}</ArrowLink>
+                            <span className="font-mono text-xs text-bone/40">{String(visible.length).padStart(2, '0')} {t('projects.title').toLowerCase()}</span>
+                        </Reveal>
+                    </div>
+                </div>
+
+                <div className="lg:col-span-7">
                     {visible.length === 0 ? (
-                        <p className="container-site py-20 text-bone/50">{t('projects.empty')}</p>
+                        <p className="py-20 text-bone/50">{t('projects.empty')}</p>
                     ) : (
-                        <motion.div
-                            ref={trackRef}
-                            style={pinned ? { x, skewX } : undefined}
-                            className={`flex gap-5 px-5 pb-4 sm:px-8 lg:gap-10 lg:px-12 ${pinned ? 'w-max' : 'snap-x snap-mandatory scroll-pl-5 overflow-x-auto sm:scroll-pl-8'}`}
-                        >
+                        <ol ref={listRef} key={category} className="space-y-6 pb-4">
                             {visible.map((project, index) => (
-                                <ProjectSlide key={project.id} project={project} index={index} />
+                                <Sheet key={project.id} project={project} index={index} total={visible.length + 1} containerRef={listRef} />
                             ))}
-                            <GithubSlide />
-                        </motion.div>
+                            <GithubSheet index={visible.length} />
+                        </ol>
                     )}
-
-                    <div className="container-site mt-8 flex items-center justify-between gap-4 lg:hidden">
-                        <p className="eyebrow text-bone/40">← swipe →</p>
-                        <span className="font-mono text-xs text-bone/40">{String(visible.length).padStart(2, '0')} {t('projects.title').toLowerCase()}</span>
-                    </div>
                 </div>
             </div>
         </section>

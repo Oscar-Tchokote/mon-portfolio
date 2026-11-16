@@ -27,7 +27,7 @@ export default function UpdateProfileInformation({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-fg">
+                <h2 className="text-lg font-semibold tracking-tight text-fg">
                     Informations du compte
                 </h2>
 

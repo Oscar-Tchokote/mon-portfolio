@@ -18,7 +18,7 @@ import Seo from '@/Components/Site/Seo';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { useLang } from '@/lib/i18n';
 import { EASE_EXPO } from '@/lib/motion';
-import { scrollToSection } from '@/lib/sections';
+import { scrollToHashWhenReady, scrollToSection } from '@/lib/sections';
 
 function Hero({ skills }) {
     const { site } = usePage().props;
@@ -94,12 +94,7 @@ function SkillsMarquee({ skills }) {
 export default function Home({ projects, services, packs, estimator, experiences, skillGroups, skills, posts }) {
     const { t } = useLang();
 
-    useEffect(() => {
-        const id = window.location.hash.slice(1);
-        if (id) {
-            requestAnimationFrame(() => scrollToSection(id));
-        }
-    }, []);
+    useEffect(() => scrollToHashWhenReady(), []);
 
     return (
         <SiteLayout>

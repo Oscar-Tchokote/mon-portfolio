@@ -7,15 +7,15 @@ import { onToast } from '@/lib/toast';
 const DURATION_MS = 4500;
 
 const styles = {
-    success: { Icon: CheckCircle2, icon: 'text-emerald-500', bar: 'bg-emerald-500' },
-    error: { Icon: AlertCircle, icon: 'text-red-500', bar: 'bg-red-500' },
-    info: { Icon: Info, icon: 'text-accent', bar: 'bg-accent' },
+    success: { Icon: CheckCircle2, label: 'Succès', tone: 'text-emerald-400', ring: 'bg-emerald-400/15', bar: 'bg-emerald-400' },
+    error: { Icon: AlertCircle, label: 'Erreur', tone: 'text-red-400', ring: 'bg-red-400/15', bar: 'bg-red-400' },
+    info: { Icon: Info, label: 'Info', tone: 'text-[#d0714c]', ring: 'bg-[#d0714c]/15', bar: 'bg-[#d0714c]' },
 };
 
 let nextId = 1;
 
 function ToastItem({ toast, onDismiss }) {
-    const { Icon, icon, bar } = styles[toast.type] ?? styles.info;
+    const { Icon, label, tone, ring, bar } = styles[toast.type] ?? styles.info;
     const [paused, setPaused] = useState(false);
     const remaining = useRef(DURATION_MS);
     const startedAt = useRef(Date.now());
@@ -33,19 +33,24 @@ function ToastItem({ toast, onDismiss }) {
     return (
         <motion.li
             layout
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 60, transition: { duration: 0.2 } }}
+            initial={{ opacity: 0, y: 24, scale: 0.94, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, x: 80, transition: { duration: 0.25 } }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             role={toast.type === 'error' ? 'alert' : 'status'}
-            className="pointer-events-auto relative w-full overflow-hidden rounded-xl border border-line bg-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
+            className="pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141412]/95 text-[#eeebe5] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.6)] backdrop-blur"
         >
-            <div className="flex items-start gap-3 px-4 py-3.5">
-                <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${icon}`} />
-                <p className="flex-1 text-sm font-medium leading-snug text-fg">{toast.text}</p>
-                <button type="button" onClick={() => onDismiss(toast.id)} className="-mr-1 rounded-md p-1 text-muted transition hover:bg-line/60 hover:text-fg" aria-label="Fermer">
+            <div className="flex items-start gap-3 p-4">
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ring} ${tone}`}>
+                    <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <div className="min-w-0 flex-1 pt-0.5">
+                    <p className={`font-mono text-[10px] uppercase tracking-[0.18em] ${tone}`}>{label}</p>
+                    <p className="mt-0.5 text-sm leading-snug">{toast.text}</p>
+                </div>
+                <button type="button" onClick={() => onDismiss(toast.id)} className="-mr-1 rounded-lg p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white" aria-label="Fermer">
                     <X className="h-4 w-4" />
                 </button>
             </div>

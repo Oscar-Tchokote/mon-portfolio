@@ -47,7 +47,7 @@ export default function UpdatePasswordForm({ className = '' }) {
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-fg">
+                <h2 className="text-lg font-semibold tracking-tight text-fg">
                     Mot de passe
                 </h2>
 

@@ -19,6 +19,48 @@ export function scrollToSection(id) {
 }
 
 /**
+ * Scroll to the section named in the URL hash once the page has its final height.
+ * Fonts and images load after the first render and push sections down, so the
+ * position is corrected again when they are ready (unless the visitor scrolled).
+ */
+export function scrollToHashWhenReady() {
+    const id = window.location.hash.slice(1);
+    if (!id || !document.getElementById(id)) {
+        return () => {};
+    }
+
+    let cancelled = false;
+    const cancel = () => {
+        cancelled = true;
+    };
+    const align = () => {
+        const element = document.getElementById(id);
+        if (!cancelled && element) {
+            element.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+    };
+
+    window.addEventListener('wheel', cancel, { passive: true, once: true });
+    window.addEventListener('touchmove', cancel, { passive: true, once: true });
+    window.addEventListener('keydown', cancel, { once: true });
+
+    requestAnimationFrame(align);
+    document.fonts?.ready.then(align);
+    if (document.readyState === 'complete') {
+        setTimeout(align, 300);
+    } else {
+        window.addEventListener('load', () => setTimeout(align, 100), { once: true });
+    }
+
+    return () => {
+        cancel();
+        window.removeEventListener('wheel', cancel);
+        window.removeEventListener('touchmove', cancel);
+        window.removeEventListener('keydown', cancel);
+    };
+}
+
+/**
  * Fill the contact form subject/message, then scroll to it.
  */
 export function prefillContact(subject, message = '') {

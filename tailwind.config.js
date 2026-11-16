@@ -56,12 +56,17 @@ export default {
                     from: { backgroundPosition: '0 0' },
                     to: { backgroundPosition: '0 64px' },
                 },
+                'bar-grow': {
+                    from: { transform: 'scaleX(0)' },
+                    to: { transform: 'scaleX(1)' },
+                },
             },
             animation: {
                 marquee: 'marquee 40s linear infinite',
                 'scroll-cue': 'scroll-cue 2.4s cubic-bezier(0.19, 1, 0.22, 1) infinite',
                 blink: 'blink 1.1s step-end infinite',
                 'grid-flow': 'grid-flow 3s linear infinite',
+                'bar-grow': 'bar-grow 1s cubic-bezier(0.19, 1, 0.22, 1) both',
             },
         },
     },
