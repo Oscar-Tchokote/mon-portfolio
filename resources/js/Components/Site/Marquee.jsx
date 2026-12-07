@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 /**
  * Infinite horizontal ticker; the content is duplicated so the loop is seamless.
  */
-export default function Marquee({ items, className = '', separator = '✦', reverse = false }) {
+export default function Marquee({ items, className = '', separator = '/', reverse = false }) {
     if (!items.length) {
         return null;
     }

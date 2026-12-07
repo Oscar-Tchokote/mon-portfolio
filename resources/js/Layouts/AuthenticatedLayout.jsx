@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     Briefcase, Calculator, ExternalLink, FolderKanban, History, Inbox, Layers, LayoutDashboard,
-    LogOut, Menu, MessageSquare, Moon, Newspaper, Sparkles, Sun, Tags, User, UserCog, X,
+    LogOut, Menu, MessageSquare, Moon, Newspaper, Sun, Wrench, Tags, User, UserCog, X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import ConfirmHost, { confirmAction } from '@/Components/Admin/ConfirmDialog';
@@ -27,7 +27,7 @@ const sections = [
             { label: 'Packs & tarifs', href: () => route('admin.resource.index', 'packs'), icon: Tags, match: /\/contenu\/packs/ },
             { label: 'Estimateur', href: () => route('admin.resource.index', 'estimator'), icon: Calculator, match: /\/contenu\/estimator/ },
             { label: 'Parcours', href: () => route('admin.resource.index', 'experiences'), icon: Briefcase, match: /\/contenu\/experiences/ },
-            { label: 'Compétences', href: () => route('admin.resource.index', 'skills'), icon: Sparkles, match: /\/contenu\/skills/ },
+            { label: 'Compétences', href: () => route('admin.resource.index', 'skills'), icon: Wrench, match: /\/contenu\/skills/ },
         ],
     },
     {

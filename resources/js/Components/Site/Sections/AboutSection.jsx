@@ -1,5 +1,7 @@
 import { usePage } from '@inertiajs/react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { FileText } from 'lucide-react';
+import { useRef } from 'react';
 import ArrowLink from '@/Components/Site/ArrowLink';
 import Markdown from '@/Components/Site/Markdown';
 import MaskText from '@/Components/Site/MaskText';
@@ -12,6 +14,48 @@ import { scrollToSection } from '@/lib/sections';
 
 function initials(name) {
     return name.split(' ').filter(Boolean).map((part) => part.charAt(0)).join('').slice(0, 2);
+}
+
+/**
+ * Vertical timeline whose accent line draws itself as the visitor scrolls through it.
+ */
+function Timeline({ label, items }) {
+    const { pick } = useLang();
+    const listRef = useRef(null);
+    const reduceMotion = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 80%', 'end 60%'] });
+    const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+
+    return (
+        <div className="mt-24">
+            <Reveal y={16}>
+                <p className="eyebrow mb-8">{label} <span className="text-muted/60">/ {String(items.length).padStart(2, '0')}</span></p>
+            </Reveal>
+            <div ref={listRef} className="relative pl-8 sm:pl-10">
+                <span className="absolute bottom-2 left-[5px] top-2 w-px bg-line" aria-hidden="true" />
+                <motion.span
+                    className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-accent"
+                    style={reduceMotion ? undefined : { scaleY: lineScale }}
+                    aria-hidden="true"
+                />
+                <Reveal as="ol" stagger={0.07} className="space-y-10">
+                    {items.map((item) => (
+                        <RevealItem as="li" key={item.id} className="group relative">
+                            <span className="absolute -left-8 top-1.5 h-[11px] w-[11px] rounded-full border-2 border-accent bg-bg transition-colors duration-500 group-hover:bg-accent sm:-left-10" aria-hidden="true" />
+                            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted">{item.period}</p>
+                            <h3 className="mt-2 text-xl font-semibold tracking-tight transition-colors duration-500 group-hover:text-accent lg:text-2xl">{pick(item, 'title')}</h3>
+                            <p className="mt-1 text-sm font-medium text-fg/70">
+                                {item.organization}{item.location ? <span className="text-muted"> — {item.location}</span> : null}
+                            </p>
+                            {pick(item, 'description') && (
+                                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg/70">{pick(item, 'description')}</p>
+                            )}
+                        </RevealItem>
+                    ))}
+                </Reveal>
+            </div>
+        </div>
+    );
 }
 
 export default function AboutSection({ experiences, skills }) {
@@ -71,28 +115,11 @@ export default function AboutSection({ experiences, skills }) {
                         </button>
                     </Reveal>
 
-                    {experiences.length > 0 && (
-                        <div className="mt-24">
-                            <Reveal y={16}>
-                                <p className="eyebrow mb-6">{t('about.journey')}</p>
-                            </Reveal>
-                            <Reveal as="ol" stagger={0.06} className="border-t border-line">
-                                {experiences.map((item) => (
-                                    <RevealItem as="li" key={item.id} className="group grid gap-2 border-b border-line py-6 sm:grid-cols-[9rem_1fr] sm:gap-8">
-                                        <p className="font-mono text-xs text-muted">{item.period}</p>
-                                        <div>
-                                            <h3 className="text-xl font-medium tracking-tight transition-colors duration-500 group-hover:text-accent lg:text-2xl">{pick(item, 'title')}</h3>
-                                            <p className="mt-1 text-sm text-muted">
-                                                {item.organization}{item.location ? ` — ${item.location}` : ''} · {t(`about.${item.type}`)}
-                                            </p>
-                                            {pick(item, 'description') && (
-                                                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg/75">{pick(item, 'description')}</p>
-                                            )}
-                                        </div>
-                                    </RevealItem>
-                                ))}
-                            </Reveal>
-                        </div>
+                    {experiences.some((item) => item.type !== 'education') && (
+                        <Timeline label={t('about.career')} items={experiences.filter((item) => item.type !== 'education')} />
+                    )}
+                    {experiences.some((item) => item.type === 'education') && (
+                        <Timeline label={t('about.education')} items={experiences.filter((item) => item.type === 'education')} />
                     )}
 
                     {Object.keys(skills).length > 0 && (

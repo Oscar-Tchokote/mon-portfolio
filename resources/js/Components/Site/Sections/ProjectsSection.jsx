@@ -12,6 +12,14 @@ import { useLang } from '@/lib/i18n';
  */
 const sheetTop = (index) => `calc(6.5rem + ${index * 1.4}rem)`;
 
+function hostname(url) {
+    try {
+        return new URL(url).hostname.replace(/^www\./, '');
+    } catch (e) {
+        return url;
+    }
+}
+
 /**
  * Covered sheets shrink and dim slightly as the next ones slide over them.
  */
@@ -26,7 +34,7 @@ function useSheetDepth(containerRef, index, total) {
     return reduceMotion ? {} : { scale, filter };
 }
 
-function Sheet({ project, index, total, containerRef }) {
+function Sheet({ project, index, total, count, containerRef }) {
     const { t, pick } = useLang();
     const depth = useSheetDepth(containerRef, index, total);
 
@@ -41,7 +49,7 @@ function Sheet({ project, index, total, containerRef }) {
                         <div className="flex items-start justify-between gap-6">
                             <span className="display text-7xl text-accent lg:text-8xl">{String(index + 1).padStart(2, '0')}</span>
                             <span className="mt-3 text-right font-mono text-[10px] uppercase tracking-[0.18em] text-[#0e0e0c]/50">
-                                {t('projects.sheet')} {index + 1} / {total}
+                                {t('projects.sheet')} {index + 1} / {count}
                                 <br />
                                 {t(`cat.${project.category}`)}{project.year ? ` · ${project.year}` : ''}
                             </span>
@@ -66,14 +74,25 @@ function Sheet({ project, index, total, containerRef }) {
                         </span>
                     </div>
 
-                    <div className="relative m-3 min-h-[15rem] overflow-hidden rounded-[1.25rem] bg-[#0e0e0c] md:m-4 md:ml-0">
+                    <div className="relative m-3 flex min-h-[15rem] flex-col overflow-hidden rounded-[1.25rem] bg-[#0e0e0c] md:m-4 md:ml-0">
+                        {project.cover_url && project.demo_url && (
+                            <div className="flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#1a1916] px-3.5 py-2.5">
+                                <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
+                                <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
+                                <span className="h-2 w-2 rounded-full bg-[#28c840]" />
+                                <span className="ml-2 truncate rounded-md bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-bone/55">{hostname(project.demo_url)}</span>
+                            </div>
+                        )}
                         {project.cover_url ? (
-                            <img
-                                src={project.cover_url}
-                                alt={project.title}
-                                loading="lazy"
-                                className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-expo group-hover:scale-105"
-                            />
+                            <div className="relative flex-1 overflow-hidden">
+                                <img
+                                    src={project.cover_url}
+                                    alt={project.title}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1.6s] ease-expo group-hover:scale-105"
+                                />
+                            </div>
                         ) : (
                             <div className="absolute inset-0 flex items-end bg-gradient-to-br from-[#d0714c]/35 via-[#0e0e0c] to-[#0e0e0c] p-7">
                                 <pre className="font-mono text-xs leading-relaxed text-bone/60">
@@ -172,7 +191,7 @@ export default function ProjectsSection({ projects }) {
                     ) : (
                         <ol ref={listRef} key={category} className="space-y-6 pb-4">
                             {visible.map((project, index) => (
-                                <Sheet key={project.id} project={project} index={index} total={visible.length + 1} containerRef={listRef} />
+                                <Sheet key={project.id} project={project} index={index} total={visible.length + 1} count={visible.length} containerRef={listRef} />
                             ))}
                             <GithubSheet index={visible.length} />
                         </ol>

@@ -60,7 +60,8 @@ export default function HeroScene({ name, location, stack = [], delay = 0 }) {
     const spring = { stiffness: 60, damping: 18, mass: 0.8 };
     const rotateY = useSpring(useTransform(mx, [-1, 1], [-22, -6]), spring);
     const rotateX = useSpring(useTransform(my, [-1, 1], [16, 4]), spring);
-    const items = (stack.length ? stack : DEFAULT_STACK).slice(0, 6);
+    const shortNames = stack.filter((name) => name.length <= 12);
+    const items = (shortNames.length >= 4 ? shortNames : DEFAULT_STACK).slice(0, 6);
 
     useEffect(() => {
         if (reduceMotion) {
@@ -127,7 +128,7 @@ export default function HeroScene({ name, location, stack = [], delay = 0 }) {
                     className="absolute -bottom-[2%] right-[2%] rounded-xl border border-white/10 bg-[#0e0e0c] px-4 py-3 font-mono text-[11px] text-bone/70 shadow-2xl"
                     style={{ transform: 'translateZ(90px)' }}
                 >
-                    <span className="text-[#28c840]">✓</span> build passed <span className="text-bone/35">· 0 errors</span>
+                    <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#28c840]" /> build passed <span className="text-bone/35">· 0 errors</span>
                 </div>
 
                 {items.map((tech, index) => (
