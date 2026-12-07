@@ -25,3 +25,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Content export (personal data): copy it to the server by hand, never commit it.
+/database/content

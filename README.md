@@ -98,6 +98,18 @@ upload_max_filesize = 10M
 post_max_size = 12M
 ```
 
+## Transférer le contenu vers un autre serveur
+
+Le contenu saisi dans l'administration (profil, projets, parcours, compétences, services, packs, estimateur) et ses images peuvent être exportés dans `database/content`, puis réimportés ailleurs :
+
+```bash
+php artisan portfolio:export          # sur la machine qui contient le contenu
+# copier le dossier database/content sur le serveur (FTP, scp…)
+php artisan portfolio:import          # sur le nouveau serveur, après migrate --seed
+```
+
+Le dossier `database/content` contient des données personnelles (photo, coordonnées) : il est exclu de Git et se copie à la main. Le CV, les messages, les commentaires, les statistiques et les comptes ne sont jamais exportés : envoyez le CV depuis **Admin → Profil & site**.
+
 ## Personnaliser
 
 Le contenu se gère depuis l'administration. Pour aller plus loin dans le code :
